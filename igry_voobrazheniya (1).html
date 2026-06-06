@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Игры воображения</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8D5A3;
+    --cream: #F5F0E8;
+    --dark: #1A1714;
+    --dark2: #2C2820;
+    --mid: #5C5040;
+    --text-muted: #8A7A6A;
+    --border: rgba(201,168,76,0.2);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--dark);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(26,23,20,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; letter-spacing: 0.15em;
+    color: var(--gold); text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none; transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  .lang-toggle { display: flex; gap: 0.5rem; }
+  .lang-btn {
+    font-size: 0.75rem; letter-spacing: 0.1em;
+    background: none; border: 1px solid var(--border);
+    color: var(--text-muted); padding: 0.3rem 0.7rem;
+    cursor: pointer; transition: all 0.3s; border-radius: 2px;
+  }
+  .lang-btn.active, .lang-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 3rem 5rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(201,168,76,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 70%, rgba(201,168,76,0.05) 0%, transparent 60%),
+      var(--dark);
+  }
+  .hero-lines { position: absolute; inset: 0; pointer-events: none; }
+  .hero-lines svg { width: 100%; height: 100%; }
+  .hero-content { position: relative; z-index: 2; max-width: 700px; }
+  .hero-eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .hero-eyebrow::before { content: ''; display: block; width: 40px; height: 1px; background: var(--gold); }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 8vw, 6rem);
+    font-weight: 300; line-height: 1.05;
+    color: var(--cream); margin-bottom: 1rem;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-subtitle {
+    font-size: 0.9rem; letter-spacing: 0.05em;
+    color: var(--text-muted); max-width: 480px;
+    line-height: 1.7; margin-bottom: 2.5rem;
+  }
+  .hero-meta { display: flex; gap: 3rem; margin-bottom: 3rem; }
+  .hero-meta-item { display: flex; flex-direction: column; gap: 0.3rem; }
+  .hero-meta-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); }
+  .hero-meta-value { font-size: 0.9rem; color: var(--cream); }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 1rem;
+    font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--dark); background: var(--gold);
+    padding: 1rem 2.5rem; text-decoration: none;
+    transition: all 0.3s; border: none; cursor: pointer;
+  }
+  .hero-cta:hover { background: var(--gold-light); }
+  .hero-cta-ghost {
+    display: inline-flex; align-items: center; gap: 1rem;
+    font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--cream); background: transparent;
+    padding: 1rem 2.5rem; text-decoration: none;
+    border: 1px solid var(--border); transition: all 0.3s; margin-left: 1rem; cursor: pointer;
+  }
+  .hero-cta-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .hero-number {
+    position: absolute; right: 3rem; bottom: 5rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 9rem; font-weight: 300; line-height: 1;
+    color: rgba(201,168,76,0.07); pointer-events: none; user-select: none;
+  }
+
+  section { padding: 6rem 3rem; }
+  .section-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 3rem; }
+  .section-number { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; color: var(--gold); min-width: 2rem; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 300; color: var(--cream); }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  .annotation {
+    background: var(--dark2);
+    border-left: 2px solid var(--gold);
+    padding: 3rem 3rem 3rem 3.5rem;
+    max-width: 720px;
+  }
+  .annotation p { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 300; line-height: 1.8; color: var(--cream); }
+  .annotation p + p { margin-top: 1.2rem; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); margin: 4rem 0;
+  }
+  .stat-cell { background: var(--dark); padding: 2.5rem 2rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .stat-number { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 300; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
+
+  .press-body { max-width: 680px; display: flex; flex-direction: column; gap: 1.5rem; }
+  .press-body p { font-size: 1rem; line-height: 1.9; color: rgba(245,240,232,0.8); }
+  .press-pull {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 300; font-style: italic;
+    color: var(--cream); line-height: 1.5;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 0; margin: 1rem 0;
+  }
+
+  .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); border: 1px solid var(--border); }
+  .social-card { background: var(--dark2); padding: 2rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+  .social-card-tag { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+  .social-card-text { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 300; line-height: 1.6; color: var(--cream); }
+  .social-card-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: auto; }
+
+  .kaz-block { background: rgba(201,168,76,0.04); border: 1px solid var(--border); padding: 3rem; margin-top: 4rem; }
+  .kaz-label { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 2rem; }
+  .kaz-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 300; color: var(--cream); margin-bottom: 1.5rem; line-height: 1.1; }
+  .kaz-text p { font-size: 1rem; line-height: 1.9; color: rgba(245,240,232,0.75); }
+  .kaz-text p + p { margin-top: 1.2rem; }
+
+  footer {
+    padding: 3rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 2rem;
+  }
+  .footer-org { font-size: 0.78rem; color: var(--text-muted); line-height: 1.8; }
+  .footer-org strong { color: var(--cream); font-weight: 400; }
+  .footer-dates { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 300; color: var(--gold); }
+
+  .divider { width: 100%; height: 1px; background: var(--border); margin: 0; }
+
+  [data-lang] { display: none; }
+  [data-lang].active { display: block; }
+  [data-lang-inline] { display: none; }
+  [data-lang-inline].active { display: inline; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">Игры воображения</a>
+  <div class="nav-links">
+    <a href="#annotation">О выставке</a>
+    <a href="#press">Пресс-релиз</a>
+    <a href="#social">Соцсети</a>
+    <a href="#kaz">ҚАЗ</a>
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('ru')">РУС</button>
+    <button class="lang-btn" onclick="setLang('kz')">ҚАЗ</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0" y1="200" x2="400" y2="600" stroke="rgba(201,168,76,0.06)" stroke-width="1"/>
+      <line x1="1200" y1="0" x2="800" y2="800" stroke="rgba(201,168,76,0.04)" stroke-width="1"/>
+      <circle cx="900" cy="300" r="250" fill="none" stroke="rgba(201,168,76,0.04)" stroke-width="1"/>
+      <circle cx="900" cy="300" r="150" fill="none" stroke="rgba(201,168,76,0.05)" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span data-lang="ru" class="active">Современное искусство · Алматы</span>
+      <span data-lang="kz">Заманауи өнер · Алматы</span>
+    </div>
+    <h1 class="hero-title">
+      <span data-lang="ru" class="active">Игры<br><em>воображения</em></span>
+      <span data-lang="kz">Қиял<br><em>ойлары</em></span>
+    </h1>
+    <p class="hero-subtitle">
+      <span data-lang="ru" class="active">Выставка, исследующая границы между фантазией и реальностью.</span>
+      <span data-lang="kz">Қиялдың шынайлыққа айналуын зерттейтін көрме.</span>
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">
+          <span data-lang-inline="ru" class="active">Открытие</span>
+          <span data-lang-inline="kz">Ашылуы</span>
+        </span>
+        <span class="hero-meta-value">13 июня, 16:00</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">
+          <span data-lang-inline="ru" class="active">Место</span>
+          <span data-lang-inline="kz">Орны</span>
+        </span>
+        <span class="hero-meta-value">Almaty Gallery, пр. Достык 44</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">
+          <span data-lang-inline="ru" class="active">Даты</span>
+          <span data-lang-inline="kz">Күндері</span>
+        </span>
+        <span class="hero-meta-value">13–30 июня 2026</span>
+      </div>
+    </div>
+    <div>
+      <a href="#annotation" class="hero-cta">
+        <span data-lang-inline="ru" class="active">О выставке</span>
+        <span data-lang-inline="kz">Көрме туралы</span>
+        →
+      </a>
+      <a href="#press" class="hero-cta-ghost">
+        <span data-lang-inline="ru" class="active">Пресс-релиз</span>
+        <span data-lang-inline="kz">Пресс-релиз</span>
+      </a>
+    </div>
+  </div>
+  <div class="hero-number">40</div>
+</div>
+
+<div class="divider"></div>
+
+<section id="annotation">
+  <div class="section-header">
+    <span class="section-number">01</span>
+    <h2 class="section-title">
+      <span data-lang="ru" class="active">О выставке</span>
+      <span data-lang="kz">Көрме туралы</span>
+    </h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="annotation">
+    <div data-lang="ru" class="active">
+      <p>Воображение часто воспринимается как пространство фантазии. Однако именно оно позволяет человеку создавать новые связи между явлениями и по-новому видеть окружающий мир.</p>
+      <p>Выставка объединяет 40 художников, работающих в различных техниках и направлениях. Через живопись, графику, объекты и экспериментальные практики авторы исследуют память, время, пространство и личный опыт.</p>
+      <p>Здесь нет единственно верной интерпретации. Каждая работа становится приглашением к диалогу, в котором зритель становится соучастником процесса создания смыслов.</p>
+    </div>
+    <div data-lang="kz">
+      <p>Қиял көбіне шынайылықтан бөлек тұрған арман мен елестің кеңістігі ретінде қабылданады. Алайда дәл қиял адамға құбылыстар арасындағы жаңа байланыстарды табуға және қоршаған әлемге жаңаша қарауға мүмкіндік береді.</p>
+      <p>Көрме әртүрлі бағыттар мен техникаларда жұмыс істейтін 40 суретшінің жұмыстарын біріктіреді. Кескіндеме, графика, объектілер және эксперименттік тәжірибелер арқылы авторлар жадыны, уақытты, кеңістікті және жеке тәжірибені зерттейді.</p>
+      <p>Бұл кеңістікте жалғыз дұрыс түсіндіру жоқ. Әрбір шығарма көрерменді диалогқа шақырып, мағына жасаудың ортақ үдерісіне қатысушыға айналдырады.</p>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-cell">
+      <span class="stat-number">40</span>
+      <span class="stat-label">
+        <span data-lang-inline="ru" class="active">Художников</span>
+        <span data-lang-inline="kz">Суретші</span>
+      </span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-number">18</span>
+      <span class="stat-label">
+        <span data-lang-inline="ru" class="active">Дней</span>
+        <span data-lang-inline="kz">Күн</span>
+      </span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-number">II</span>
+      <span class="stat-label">
+        <span data-lang-inline="ru" class="active">Сезон Almaty Art Summer</span>
+        <span data-lang-inline="kz">Almaty Art Summer маусымы</span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="press">
+  <div class="section-header">
+    <span class="section-number">02</span>
+    <h2 class="section-title">Пресс-релиз</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="press-body">
+    <div data-lang="ru" class="active">
+      <p class="press-pull">Что такое воображение сегодня? Способ уйти от реальности или возможность увидеть её заново?</p>
+      <p>На протяжении истории искусство оставалось пространством, где человек мог выходить за пределы очевидного, подвергать сомнению привычные представления о мире и создавать новые формы опыта. Воображение в этом процессе выступает не как противоположность реальности, а как один из инструментов её познания и преобразования.</p>
+      <p>Именно этой идее посвящена выставка «Игры воображения», открывающая второй сезон фестиваля «Алматы Өнер Жазы» / Almaty Art Summer.</p>
+      <p>Экспозиция объединяет работы 40 художников, отобранных на конкурсной основе. Вместе они формируют многоголосое пространство художественных высказываний, отражающее разнообразие актуального искусства Алматы. Здесь сосуществуют различные поколения авторов, художественные языки и способы мышления — от традиционных живописных практик до экспериментальных и междисциплинарных форм.</p>
+      <p>Название выставки обращается к понятию игры не как к развлечению, а как к свободному способу взаимодействия с миром. Игра предполагает возможность создавать новые правила, менять перспективы и находить неожиданные связи между явлениями.</p>
+      <p>Представленные работы исследуют память и время, личные и коллективные мифологии, отношения человека с природой, городом и культурным наследием. Авторские экскурсии, встречи с художниками и перформативные события расширяют пространство выставки, превращая её в площадку для диалога и обмена идеями.</p>
+      <p class="press-pull">В этом пространстве воображение становится не бегством от мира, а способом его пересборки.</p>
+    </div>
+    <div data-lang="kz">
+      <p class="press-pull">Қиял дегеніміз бүгін не? Ол шынайылықтан алыстататын құрал ма, әлде әлемді жаңаша тануға мүмкіндік беретін күш пе?</p>
+      <p>Өнер тарихына көз жүгіртсек, ол әрдайым адамға үйреншікті түсініктердің шекарасынан шығып, дүниеге жаңа көзқараспен қарауға мүмкіндік беретін кеңістік болып келді. Осы үдерісте қиял шынайылыққа қарсы қойылатын құбылыс емес, оны танудың, түсінудің және қайта пайымдаудың маңызды құралына айналады.</p>
+      <p>«Алматы Өнер Жазы» / Almaty Art Summer фестивалінің екінші маусымын ашатын «Қиял ойлары» көрмесі дәл осы идеяға негізделген.</p>
+      <p>Көрме байқау негізінде іріктелген 40 суретшінің жұмыстарын біріктіреді. Мұнда дәстүрлі кескіндемеден бастап эксперименттік және пәнаралық тәжірибелерге дейінгі әртүрлі көркем тілдер мен ойлау тәсілдері тоғысады.</p>
+      <p>Авторлық экскурсиялар, суретшілермен кездесулер мен перформативтік бағдарламалар көрменің аясын кеңейтіп, оны пікір алмасу мен шығармашылық диалог алаңына айналдырады.</p>
+      <p class="press-pull">Бұл кеңістікте қиял шынайылықтан қашудың емес, оны қайта құрастырудың тәсіліне айналады.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="social">
+  <div class="section-header">
+    <span class="section-number">03</span>
+    <h2 class="section-title">
+      <span data-lang="ru" class="active">Соцсети</span>
+      <span data-lang="kz">Әлеуметтік желілер</span>
+    </h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="social-grid">
+    <div class="social-card">
+      <span class="social-card-tag">Основное сообщение</span>
+      <p class="social-card-text">
+        <span data-lang="ru" class="active">«40 художников. 40 способов увидеть мир иначе».</span>
+        <span data-lang="kz">«40 суретші. Әлемді өзгеше көрудің 40 тәсілі».</span>
+      </p>
+      <p class="social-card-meta">
+        <span data-lang-inline="ru" class="active">Выставка является частью второго сезона фестиваля «Алматы Өнер Жазы» / «Almaty Art Summer» — открытой платформы, поддерживающей диалог между художниками, зрителями и культурными институциями.</span>
+        <span data-lang-inline="kz">Көрме «Алматы Өнер Жазы» / Almaty Art Summer фестивалінің екінші маусымының бір бөлігі.</span>
+      </p>
+    </div>
+    <div class="social-card">
+      <span class="social-card-tag">Дата и место</span>
+      <p class="social-card-text">13–30 июня 2026<br>Almaty Gallery</p>
+      <p class="social-card-meta">пр. Достык 44, Алматы<br>Открытие: 13 июня, 16:00</p>
+    </div>
+    <div class="social-card" style="grid-column: 1 / -1;">
+      <span class="social-card-tag">Организаторы</span>
+      <p class="social-card-text" style="font-size: 1rem;">
+        Союз художников Республики Казахстан<br>
+        Объединение Музеев г. Алматы
+      </p>
+      <p class="social-card-meta">В рамках фестиваля «Алматы Өнер Жазы» / Almaty Art Summer</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="kaz">
+  <div class="section-header">
+    <span class="section-number">04</span>
+    <h2 class="section-title">Қазақша</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="kaz-block">
+    <div class="kaz-label">БАННЕР / АФИША</div>
+    <h3 class="kaz-title">ҚИЯЛ ОЙЛАРЫ</h3>
+    <div class="kaz-text">
+      <p>Заманауи өнер көрмесі · Қиялдың шынайлыққа айналуы</p>
+      <p>«40 суретші. Әлемді өзгеше көрудің 40 тәсілі»</p>
+      <p>Қазақстан Республикасы Суретшілер одағы, Алматы қаласы музейлер бірлестігі. «Алматы Өнер Жазы» / Almaty Art Summer фестивалі аясында.</p>
+      <p>2026 ж. 13–30 маусым · Almaty Gallery, Достық даңғылы, 44</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <div class="footer-org">
+      <strong>Организаторы:</strong><br>
+      Союз художников Республики Казахстан<br>
+      Объединение Музеев г. Алматы
+    </div>
+  </div>
+  <div style="text-align: right;">
+    <div class="footer-dates">13–30 июня 2026</div>
+    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem;">Almaty Gallery · пр. Достык 44</div>
+    <div style="font-size: 0.72rem; color: var(--gold); margin-top: 0.5rem; letter-spacing: 0.1em;">Almaty Art Summer II</div>
+  </div>
+</footer>
+
+<script>
+function setLang(lang) {
+  document.querySelectorAll('[data-lang]').forEach(el => {
+    el.classList.toggle('active', el.dataset.lang === lang);
+  });
+  document.querySelectorAll('[data-lang-inline]').forEach(el => {
+    el.classList.toggle('active', el.dataset.langInline === lang);
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.toLowerCase().includes(lang === 'ru' ? 'рус' : 'қаз'));
+  });
+  document.querySelector('.nav-logo').textContent = lang === 'ru' ? 'Игры воображения' : 'Қиял ойлары';
+}
+
+document.querySelectorAll('[data-lang]').forEach(el => {
+  el.classList.toggle('active', el.dataset.lang === 'ru');
+});
+document.querySelectorAll('[data-lang-inline]').forEach(el => {
+  el.classList.toggle('active', el.dataset.langInline === 'ru');
+});
+</script>
+</body>
+
+<!-- ARTISTS SECTION - inserted before </body></html> -->
+<style>
+.artists-section { padding: 6rem 3rem; }
+.artists-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 2rem;
+}
+.artist-card {
+  background: var(--dark2);
+  padding: 1.8rem 1.5rem;
+  display: flex; flex-direction: column; gap: 0.6rem;
+  transition: background 0.2s;
+}
+.artist-card:hover { background: #332e28; }
+.artist-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.75rem; color: var(--gold);
+  letter-spacing: 0.15em;
+}
+.artist-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem; font-weight: 400;
+  color: var(--cream); line-height: 1.3;
+}
+.artist-work {
+  font-size: 0.9rem; font-style: italic;
+  color: rgba(245,240,232,0.7); line-height: 1.4;
+}
+.artist-meta {
+  font-size: 0.72rem; color: var(--text-muted);
+  line-height: 1.6; margin-top: 0.3rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.7rem;
+}
+.artists-filter {
+  display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem;
+}
+.filter-btn {
+  font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  background: none; border: 1px solid var(--border);
+  color: var(--text-muted); padding: 0.4rem 1rem;
+  cursor: pointer; transition: all 0.2s; border-radius: 2px;
+}
+.filter-btn.active, .filter-btn:hover {
+  border-color: var(--gold); color: var(--gold);
+}
+.artists-count {
+  font-size: 0.78rem; color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+</style>
+
+<div class="divider"></div>
+
+<section class="artists-section" id="artists">
+  <div class="section-header">
+    <span class="section-number">05</span>
+    <h2 class="section-title">Участники</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="artists-filter">
+    <button class="filter-btn active" onclick="filterArtists('all')">Все работы</button>
+    <button class="filter-btn" onclick="filterArtists('живопись')">Живопись</button>
+    <button class="filter-btn" onclick="filterArtists('графика')">Графика</button>
+    <button class="filter-btn" onclick="filterArtists('скульптура')">Скульптура / Керамика</button>
+    <button class="filter-btn" onclick="filterArtists('текстиль')">Текстиль / Объект</button>
+  </div>
+
+  <div class="artists-count" id="artists-count">64 работы</div>
+
+  <div class="artists-grid" id="artists-grid">
+
+    <div class="artist-card" data-cat="текстиль">
+      <span class="artist-num">01</span>
+      <div class="artist-name">Асемғазы Аружан (Қазына)</div>
+      <div class="artist-work">Reflection Loop / Петля отражения</div>
+      <div class="artist-meta">Сухое валяние шерсти · 50×50×50 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">02</span>
+      <div class="artist-name">Табиев Азат Бахтиярович</div>
+      <div class="artist-work">Море забвения</div>
+      <div class="artist-meta">Холст, масло · 120×60 + 120×60 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">03</span>
+      <div class="artist-name">Табиев Азат Бахтиярович</div>
+      <div class="artist-work">Мальчик и море</div>
+      <div class="artist-meta">Холст, масло · 100×100 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">04</span>
+      <div class="artist-name">Ведерников Максим Владимирович</div>
+      <div class="artist-work">Гость</div>
+      <div class="artist-meta">Холст, масло · 83×120 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">05–06</span>
+      <div class="artist-name">Дәубай Естай</div>
+      <div class="artist-work">АПОФИС-99942</div>
+      <div class="artist-meta">Серебро, халцедон · 32×38 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">07</span>
+      <div class="artist-name">Халыков Кабыл</div>
+      <div class="artist-work">«Сен кімге тартқансың?» / «На кого ты похож?»</div>
+      <div class="artist-meta">Холст, акрил, масло · 60×80 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">08</span>
+      <div class="artist-name">Халыков Кабыл</div>
+      <div class="artist-work">«Поклонение духу Матери Тансулу»</div>
+      <div class="artist-meta">Холст, масло · 80×98 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">10</span>
+      <div class="artist-name">Тайнов Серик Айтказынович</div>
+      <div class="artist-work">Две пирамиды</div>
+      <div class="artist-meta">Холст, масло · 94×128 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">11</span>
+      <div class="artist-name">Суйнбаева Гульнар Илесовна</div>
+      <div class="artist-work">Диалог эпох</div>
+      <div class="artist-meta">Холст, масло · 120×100 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">12</span>
+      <div class="artist-name">Тайнова Перизат Сериковна</div>
+      <div class="artist-work">Дочь степного ветра</div>
+      <div class="artist-meta">Холст, акрил · 70×70 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">13</span>
+      <div class="artist-name">Абишев Нурлан</div>
+      <div class="artist-work">Құт</div>
+      <div class="artist-meta">Холст, масло · 170×110 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">14</span>
+      <div class="artist-name">Абишев Нурлан</div>
+      <div class="artist-work">Аккорд</div>
+      <div class="artist-meta">Холст, масло · 150×110 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">15</span>
+      <div class="artist-name">Кожабаев Е.Ж.</div>
+      <div class="artist-work">«ӨЛАРА» / «МЕЖА»</div>
+      <div class="artist-meta">Холст, акрил · 90×110 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">16</span>
+      <div class="artist-name">Жамиля Яшаева</div>
+      <div class="artist-work">Метаморфозы</div>
+      <div class="artist-meta">Холст, гофра, акрил · 100×120 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">17</span>
+      <div class="artist-name">Жамиля Яшаева</div>
+      <div class="artist-work">В сети Wi-Fi</div>
+      <div class="artist-meta">Холст, акрил · 50×70 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">18</span>
+      <div class="artist-name">Жамиля Яшаева</div>
+      <div class="artist-work">Ночные грёзы</div>
+      <div class="artist-meta">Холст, гофра, акрил · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">19</span>
+      <div class="artist-name">Жамиля Яшаева</div>
+      <div class="artist-work">Искушение</div>
+      <div class="artist-meta">Холст, акрил · 100×120 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">20</span>
+      <div class="artist-name">Жамиля Яшаева</div>
+      <div class="artist-work">Грозы</div>
+      <div class="artist-meta">Холст, гофра, акрил · 120×100 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">21</span>
+      <div class="artist-name">Алибек Мергенов</div>
+      <div class="artist-work">Тулпар</div>
+      <div class="artist-meta">Алюминий · 90×34×45 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">22</span>
+      <div class="artist-name">Алибек Мергенов</div>
+      <div class="artist-work">Река</div>
+      <div class="artist-meta">Керамика · 54×12 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">23</span>
+      <div class="artist-name">Алибек Мергенов</div>
+      <div class="artist-work">Мама</div>
+      <div class="artist-meta">Бронза · 43×23×12 см · 2015</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">24</span>
+      <div class="artist-name">Мадибиева Гульшат Кабдрахмановна</div>
+      <div class="artist-work">Рапсодия</div>
+      <div class="artist-meta">Холст, масло · 80×90 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">25</span>
+      <div class="artist-name">Алина Ким</div>
+      <div class="artist-work">Точки соприкосновения</div>
+      <div class="artist-meta">Холст, масло · 100×120 см · 2025/2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="графика">
+      <span class="artist-num">26</span>
+      <div class="artist-name">Табиев Таир Азатович</div>
+      <div class="artist-work">Серия «Космодромство»</div>
+      <div class="artist-meta">Графика · А3 · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">27</span>
+      <div class="artist-name">Абишева Надежда Еркеновна</div>
+      <div class="artist-work">Бабочка, упавшая в воду</div>
+      <div class="artist-meta">Керамика, шамот, глазури, латунь · 36×39×15 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">28</span>
+      <div class="artist-name">Буркитбаев Бактияр Сыбанович</div>
+      <div class="artist-work">Әуен. Орындалған</div>
+      <div class="artist-meta">Холст, масло · 100×58 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="графика">
+      <span class="artist-num">29</span>
+      <div class="artist-name">Елена Григорьян</div>
+      <div class="artist-work">Письма Небесной Канцелярии 1</div>
+      <div class="artist-meta">Коллаж, бумага, тушь · 38×38 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">30</span>
+      <div class="artist-name">Елена Григорьян</div>
+      <div class="artist-work">Письма Небесной Канцелярии 2</div>
+      <div class="artist-meta">Керамика, инсталляция · 20×11×20 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">31</span>
+      <div class="artist-name">Ли Георгий</div>
+      <div class="artist-work">Летающая невестка</div>
+      <div class="artist-meta">Акрил, холст · 120×100 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">32</span>
+      <div class="artist-name">Ли Георгий</div>
+      <div class="artist-work">«Алатау-сити» — город будущего</div>
+      <div class="artist-meta">Акрил, ДВП · 120×80 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">33</span>
+      <div class="artist-name">Казакова Евгения Викторовна</div>
+      <div class="artist-work">Старое окно</div>
+      <div class="artist-meta">Живопись, холст, акрил, органза · 60×80 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">34</span>
+      <div class="artist-name">Казакова Евгения Викторовна</div>
+      <div class="artist-work">Солнечный путник</div>
+      <div class="artist-meta">Скульптура, переработанная бумага, органза · 107×34×34 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="графика">
+      <span class="artist-num">35</span>
+      <div class="artist-name">Сакбаева Зарина Эдильевна</div>
+      <div class="artist-work">Запретное преддверие</div>
+      <div class="artist-meta">Графика, шариковая ручка · 61×43 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="графика">
+      <span class="artist-num">36</span>
+      <div class="artist-name">Сакбаева Зарина Эдильевна</div>
+      <div class="artist-work">«Невозвратный порог»</div>
+      <div class="artist-meta">Графика, шариковая ручка · 61×43 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">37</span>
+      <div class="artist-name">Влада Шалевич</div>
+      <div class="artist-work">«001» из серии «Супер Эго»</div>
+      <div class="artist-meta">Холст, акрил · 120×100 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">38</span>
+      <div class="artist-name">Влада Шалевич</div>
+      <div class="artist-work">«Сон маэстро»</div>
+      <div class="artist-meta">Холст, акрил · 100×100 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">39</span>
+      <div class="artist-name">Сергей Новоточин</div>
+      <div class="artist-work">Аксиома сопротивления</div>
+      <div class="artist-meta">Керамика, глазури, сталь · 53×39×26 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">40</span>
+      <div class="artist-name">Каметов Кадирбек Абдукадирович</div>
+      <div class="artist-work">Айлы түнде (Лунная ночь)</div>
+      <div class="artist-meta">Холст, масло · 95×105 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">41</span>
+      <div class="artist-name">Каметов Кадирбек</div>
+      <div class="artist-work">Көшпенділердің алтын ғасыры (Золотой век кочевников)</div>
+      <div class="artist-meta">Холст, масло · 80×120 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">42</span>
+      <div class="artist-name">Осипов Александр</div>
+      <div class="artist-work">Бег времени</div>
+      <div class="artist-meta">Холст, масло · 80×100 см · 2025–2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="графика">
+      <span class="artist-num">43</span>
+      <div class="artist-name">Осипова Рашида</div>
+      <div class="artist-work">Тень</div>
+      <div class="artist-meta">Фотографика, ПВХ с надпечаткой · 100×75 см</div>
+    </div>
+
+    <div class="artist-card" data-cat="графика">
+      <span class="artist-num">44</span>
+      <div class="artist-name">Осипова Рашида Эдуардовна</div>
+      <div class="artist-work">Весенний лёд</div>
+      <div class="artist-meta">Фотографика, ПВХ с надпечаткой · 100×100 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="текстиль">
+      <span class="artist-num">45</span>
+      <div class="artist-name">Эдуард Казарян</div>
+      <div class="artist-work">Фигуры</div>
+      <div class="artist-meta">Шерсть, ткачество · 215×130 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">46</span>
+      <div class="artist-name">Эдуард Казарян</div>
+      <div class="artist-work">Дистанция притяжения</div>
+      <div class="artist-meta">Бронза, литьё · 30×65×15 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="текстиль">
+      <span class="artist-num">47</span>
+      <div class="artist-name">Тэоман Хос</div>
+      <div class="artist-work">Мясорубка</div>
+      <div class="artist-meta">Видео и инсталляция · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="текстиль">
+      <span class="artist-num">48</span>
+      <div class="artist-name">Мурат Карт</div>
+      <div class="artist-work">Сары Арка</div>
+      <div class="artist-meta">Кинетическая графика, картон, нить, электропривод · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">49</span>
+      <div class="artist-name">Жубаниязов У.О.</div>
+      <div class="artist-work">Параллельный букет</div>
+      <div class="artist-meta">Холст, масло · 80×65 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="графика">
+      <span class="artist-num">50</span>
+      <div class="artist-name">Нысанбаев Марлан</div>
+      <div class="artist-work">Грязевые вулканы — Гобустан</div>
+      <div class="artist-meta">Граттография, мел.бумага · 31.5×49.5 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="графика">
+      <span class="artist-num">51</span>
+      <div class="artist-name">Нысанбаев Марлан</div>
+      <div class="artist-work">Буран Великой степи</div>
+      <div class="artist-meta">Граттаж, мел.бумага · 29.7×42 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">52</span>
+      <div class="artist-name">Хайрулин Кадыржан</div>
+      <div class="artist-work">Алатау Джаз</div>
+      <div class="artist-meta">Холст, масло · 240×120 см (квадро)</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">53</span>
+      <div class="artist-name">Хайрулин Санжар Кадыржанович</div>
+      <div class="artist-work">Ожидание Умай</div>
+      <div class="artist-meta">Холст, масло · 74×100 см · 2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">54</span>
+      <div class="artist-name">Хайрулин Санжар Кадыржанович</div>
+      <div class="artist-work">Керуен Сарай</div>
+      <div class="artist-meta">Холст, масло · 80×100 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">55</span>
+      <div class="artist-name">Каскеева А.</div>
+      <div class="artist-work">Әңгелек</div>
+      <div class="artist-meta">Холст, масло · 40×60 см · 2024–2025</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">56</span>
+      <div class="artist-name">Каскеева А.С.</div>
+      <div class="artist-work">Слияние</div>
+      <div class="artist-meta">Холст, масло · 90×60 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">57</span>
+      <div class="artist-name">Гаяне Казарян</div>
+      <div class="artist-work">Квадратный Кот</div>
+      <div class="artist-meta">Шамот, глазури · 40×30×5 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">58</span>
+      <div class="artist-name">Гаяне Казарян</div>
+      <div class="artist-work">Кот и Принцесса</div>
+      <div class="artist-meta">Шамот, глазури · 30×40×5 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">59</span>
+      <div class="artist-name">Хайрулина Асия</div>
+      <div class="artist-work">Невозможный букет</div>
+      <div class="artist-meta">Акварель, бумага · 200×120 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="скульптура">
+      <span class="artist-num">60</span>
+      <div class="artist-name">Досмагамбетов Даурен</div>
+      <div class="artist-work">Перерождение</div>
+      <div class="artist-meta">Бронза, алюминий, дерево, металл · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">63</span>
+      <div class="artist-name">Георгий Макаров</div>
+      <div class="artist-work">Серия «Время Знаков» — «Звёздная Чаша»</div>
+      <div class="artist-meta">Оргалит, акрил · d40 см · 2026</div>
+    </div>
+
+    <div class="artist-card" data-cat="живопись">
+      <span class="artist-num">64</span>
+      <div class="artist-name">Георгий Макаров</div>
+      <div class="artist-work">Серия «Время Знаков» — «Дом Дракона»</div>
+      <div class="artist-meta">Оргалит, акрил · d40 см · 2026</div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+function filterArtists(cat) {
+  const cards = document.querySelectorAll('.artist-card');
+  let visible = 0;
+  cards.forEach(c => {
+    const show = cat === 'all' || c.dataset.cat === cat;
+    c.style.display = show ? 'flex' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('artists-count').textContent = visible + (visible === 1 ? ' работа' : visible < 5 ? ' работы' : ' работ');
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+</script>
